@@ -20,16 +20,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from goggles_bridge import __version__
 from goggles_bridge.app.backend import APP_NAME
+from goggles_bridge.app import branding
 from goggles_bridge.mac_capture import MIN_MACOS, SOURCE
 
-BUNDLE_ID = 'io.github.ammaar-alam.goggles-bridge'
+BUNDLE_ID = 'app.simlinkfpv.simlink'
 MINIMUM = '.'.join(map(str, MIN_MACOS))
 # built from source so it loads on the oldest supported macOS, which Homebrew's copy does not
 LIBUSB = 'libusb-1.0.30'
 LIBUSB_URL = f'https://github.com/libusb/libusb/releases/download/v1.0.30/{LIBUSB}.tar.bz2'
 LIBUSB_SHA256 = 'fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf'
-NOTICES = f'''{APP_NAME} is licensed under the GNU General Public License v3.0. See LICENSE.txt.
-Source code: https://github.com/Ammaar-Alam/goggles-bridge
+NOTICES = f'''{APP_NAME} é licenciado sob a GNU Affero General Public License v3.0 (AGPL-3.0-or-later).
+{APP_NAME} is licensed under the GNU Affero General Public License v3.0 or later. See LICENSE.txt.
+
+{APP_NAME} é derivado do Goggles Bridge, de Ammaar Alam e colaboradores: {branding.UPSTREAM_URL}
 
 This app includes:
 - libusb ({LIBUSB}), licensed under the GNU LGPL v2.1. Source: {LIBUSB_URL}
@@ -109,7 +112,7 @@ def main():
     signed = ('--codesign-identity', identity, '--osx-entitlements-file', entitlements) if identity != '-' else ()
     # PyUSB's PyInstaller hook bundles whichever libusb it loads, so point it at the one built above
     run(sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed', '--name', APP_NAME,
-        '--icon', ROOT/'packaging'/'goggles-bridge.icns', '--osx-bundle-identifier', BUNDLE_ID,
+        '--icon', ROOT/'packaging'/'simlink.icns', '--osx-bundle-identifier', BUNDLE_ID,
         '--target-architecture', 'arm64', *signed,
         '--add-data', f"{ROOT/'goggles_bridge'/'app'/'ui'}:goggles_bridge/app/ui", '--add-binary', f'{helper}:.',
         '--hidden-import', 'usb.backend.libusb1',
@@ -129,7 +132,7 @@ def main():
     sign(app, identity, '--entitlements', entitlements)  # again, to seal the edited Info.plist and notices
     run('codesign', '--verify', '--deep', '--strict', app)
 
-    image = dist/f'GogglesBridge-{__version__}.dmg'
+    image = dist/f'SimLinkFPV-{__version__}.dmg'
     image.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory() as staging:
         run('ditto', app, Path(staging)/app.name)
