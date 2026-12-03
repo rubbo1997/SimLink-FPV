@@ -226,3 +226,24 @@ select:hover { border-color: #1d1d1f4d; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* DJI Goggles 3 (experimental) panel */
+.g3 { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+      background: rgba(20, 16, 24, .55); backdrop-filter: blur(4px); padding: 24px; }
+.g3[hidden] { display: none; }
+.g3-card { width: min(560px, 100%); max-height: 90vh; overflow: auto; background: var(--card, #fff);
+           border-radius: 18px; padding: 24px 26px; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+.g3-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.g3-head h2 { margin: 0; font-size: 20px; }
+.g3-badge { font-size: 12px; font-weight: 700; color: #fff; padding: 3px 10px; border-radius: 99px;
+            background: linear-gradient(90deg, #FF8A1F, #F0244F); }
+.g3-risk p { margin: 0 0 10px; }
+.g3-risk ul { margin: 0 0 14px; padding-left: 20px; }
+.g3-risk li { margin: 6px 0; }
+.g3-check { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;
+            padding: 10px 12px; border-radius: 10px; background: #fff4e8; }
+.g3-log { background: #0d0d12; color: #d6e9ff; border-radius: 10px; padding: 12px; font-size: 12px;
+          line-height: 1.5; max-height: 260px; overflow: auto; white-space: pre-wrap; margin: 0 0 12px; }
+.g3-log[hidden] { display: none; }
+.g3-status { margin: 0 0 14px; color: var(--muted, #6b6472); min-height: 1.2em; }
+.g3-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }

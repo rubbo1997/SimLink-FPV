@@ -344,7 +344,53 @@
     else paint(snap, m);
     painted = key;
     renderGuide();
+    renderG3();
     rest();
+  }
+
+  // DJI Goggles 3: an experimental panel that runs the bundled tool after the user accepts the risk
+  const G3_PHASE = {
+    starting: 'Iniciando…', waiting: 'Conecte o Goggles 3 e ligue-o.', working: 'Preparando os óculos…',
+    streaming: 'Transmitindo para o Goggles 3. Coloque os óculos.', stopped: 'Transmissão encerrada.',
+    error: 'Algo deu errado. Veja o registro abaixo.', idle: '',
+  };
+  function renderG3() {
+    const g = snap.goggles3;
+    const panel = $('#g3');
+    if (!g) { panel.hidden = true; return; }
+    const first = panel.hidden;
+    panel.hidden = false;
+    const accepted = g.accepted, running = g.running;
+    $('#g3-risk').hidden = accepted;
+    const log = $('#g3-log');
+    log.hidden = !accepted || !g.log.length;
+    if (accepted && g.log.length) {
+      const text = g.log.join('\n');
+      if (log.textContent !== text) { log.textContent = text; log.scrollTop = log.scrollHeight; }
+    }
+    $('#g3-status').textContent = accepted ? (G3_PHASE[g.phase] || '') : '';
+    const action = $('#g3-action');
+    if (!accepted) {
+      action.textContent = 'Continuar';
+      action.disabled = !$('#g3-accept').checked;
+      action.dataset.kind = 'start';
+    } else if (running) {
+      action.textContent = 'Parar';
+      action.disabled = false;
+      action.dataset.kind = 'stop';
+    } else {
+      action.textContent = !g.available ? 'Componente ausente' : 'Iniciar transmissão (experimental)';
+      action.disabled = !g.available;
+      action.dataset.kind = 'start';
+    }
+    if (first) $('#g3-accept').checked = false;
+  }
+
+  function g3Action() {
+    const g = snap.goggles3; if (!g) return;
+    if (!g.accepted) { api.accept_goggles3().then(refresh); return; }
+    if (g.running) api.stop_goggles3().then(refresh);
+    else api.start_goggles3().then(r => { if (r && r.error) toast(r.error); return refresh(); });
   }
 
   const guideSteps = s => ['welcome', ...(s.checks.driver.needed ? ['driver'] : []), ...(s.checks.assistant && s.checks.assistant.needed ? ['assistant'] : []), ...(s.checks.screen.needed ? ['screen'] : []), 'cable',
@@ -492,6 +538,9 @@
     $('#diagnostics').onclick = () => api.diagnostics().then(() => toast('Diagnóstico copiado'));
     $('#open-guide').onclick = () => openGuide(resumeStep(snap));
     $('#guide-skip').onclick = closeGuide;
+    $('#g3-action').onclick = g3Action;
+    $('#g3-accept').onchange = () => { $('#g3-action').disabled = !$('#g3-accept').checked; };
+    $('#g3-close').onclick = () => { api.stop_goggles3().then(refresh); $('#g3').hidden = true; };
     addEventListener('keydown', event => {
       if (!guide.open) return;
       if (event.key === 'Escape') closeGuide();

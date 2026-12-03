@@ -32,3 +32,7 @@ Thumbs.db
 
 build.log
 .claude/
+goggles3-src/installer-out/
+goggles3-src/_upstream/
+tools/
+*.log

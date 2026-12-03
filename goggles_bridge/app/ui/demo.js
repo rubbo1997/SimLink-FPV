@@ -49,6 +49,9 @@
   else if (frozen === 'streaming') stream();
   else if (frozen === 'waiting') Object.assign(state, { phase: 'waiting', problem: { code: 'virtual_flight', message: '' } });
   else if (frozen === 'error') Object.assign(state, { phase: 'error', device, problem: { code: 'rejected', message: 'Goggles rejected 0b/1a: d6' } });
+  else if (frozen === 'g3') state.goggles3 = { experimental: true, accepted: false, available: true, support: '', running: false, phase: 'idle', log: [] };
+
+  const g3log = ['Shramko Goggles Link 1.3.2. Works with DJI Goggles 3.', 'Waiting for the goggles: switch DJI Goggles 3 on and connect them to this PC...'];
 
   window.demoBackend = {
     snapshot: async () => JSON.parse(JSON.stringify(state)),
@@ -79,5 +82,8 @@
     open_link: async () => ({ ok: true }),
     check_update: async () => ({ version: frozen === 'update' ? '0.2.0' : null }),
     install_update: () => new Promise(done => setTimeout(() => done({ error: "Couldn't install the update" }), 3000)),
+    accept_goggles3: async () => { state.goggles3.accepted = true; return { ok: true }; },
+    start_goggles3: async () => { state.goggles3.running = true; state.goggles3.phase = 'waiting'; state.goggles3.log = g3log; return { ok: true }; },
+    stop_goggles3: async () => { state.goggles3.running = false; state.goggles3.phase = 'stopped'; return { ok: true }; },
   };
 })();

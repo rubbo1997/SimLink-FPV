@@ -20,8 +20,10 @@ from goggles_bridge.app import branding
 FFMPEG = 'ffmpeg-2026-11-05-git-0893feba65-essentials_build'
 FFMPEG_URL = f'https://github.com/GyanD/codexffmpeg/releases/download/2026-11-05-git-0893feba65/{FFMPEG}.zip'
 FFMPEG_SHA256 = '763ca14d6896b4d8aabde8ff90be4f1428f8a21bd43e438a371be6d7ebf891a6'
-NOTICES = f'''{APP_NAME} é licenciado sob a GNU General Public License v3.0 (GPL-3.0-only). Veja LICENSE.txt.
-{APP_NAME} is licensed under the GNU General Public License v3.0 only. See LICENSE.txt.
+# the bundled DJI Goggles 3 tool (Shramko Goggles Link, AGPL-3.0); its source ships in goggles3/source
+GOGGLES3_EXE = ROOT/'goggles3-src'/'installer-out'/'onefile-dist'/'ShramkoGogglesLink-Setup-1.3.2.exe'
+NOTICES = f'''{APP_NAME} é licenciado sob a GNU Affero General Public License v3.0 (AGPL-3.0-or-later). Veja LICENSE.txt.
+{APP_NAME} is licensed under the GNU Affero General Public License v3.0 or later. See LICENSE.txt.
 
 {APP_NAME} é derivado do Goggles Bridge, de Ammaar Alam e colaboradores: {branding.UPSTREAM_URL}
 O código-fonte completo desta versão está em source.zip, nesta mesma pasta.
@@ -31,6 +33,12 @@ This app includes:
 - FFmpeg ({FFMPEG}), built by Gyan Doshi and licensed under the GPL v3.
   See ffmpeg/LICENSE.txt. Source: https://github.com/FFmpeg/FFmpeg/commit/0893feba65
 - PyUSB, pywebview, pythonnet, and Python, under their own licenses.
+
+Suporte experimental ao DJI Goggles 3 / Experimental DJI Goggles 3 support:
+- Shramko Goggles Link, de Andrii Shramko e colaboradores, licenciado sob a AGPL-3.0-or-later.
+  https://github.com/AndriiShramko/shramko-goggles-link
+  O código-fonte acompanha esta versão em goggles3/source (e em source.zip).
+  The source is included in goggles3/source (and in source.zip).
 '''
 
 
@@ -63,6 +71,18 @@ def main():
     with zipfile.ZipFile(archive) as bundle:
         for member, target in ((f'{FFMPEG}/bin/ffmpeg.exe', 'ffmpeg.exe'), (f'{FFMPEG}/LICENSE', 'LICENSE.txt')):
             (app/'ffmpeg'/target).write_bytes(bundle.read(member))
+    # DJI Goggles 3 (experimental): the bundled Shramko tool, under goggles3/ next to the app
+    if not GOGGLES3_EXE.is_file():
+        raise SystemExit(f'{GOGGLES3_EXE} not found. Build it first with the Shramko build script')
+    (app/'goggles3').mkdir(exist_ok=True)
+    shutil.copyfile(GOGGLES3_EXE, app/'goggles3'/'ShramkoGogglesLink.exe')
+    # AGPL corresponding source for the bundled Goggles 3 tool, minus build outputs
+    g3src = ROOT/'goggles3-src'
+    shutil.rmtree(app/'goggles3'/'source', ignore_errors=True)
+    shutil.copytree(g3src, app/'goggles3'/'source',
+                    ignore=shutil.ignore_patterns('installer-out', '_upstream', '__pycache__', '.git', '*.pyc'))
+    if (g3src/'LICENSE').is_file():
+        shutil.copyfile(g3src/'LICENSE', app/'LICENSE-goggles3-AGPL.txt')
     shutil.copyfile(ROOT/'LICENSE', app/'LICENSE.txt')
     # GPL-3.0 section 6(d): the corresponding source ships next to the program
     subprocess.run(['git', 'archive', '--format=zip', f'--prefix={APP_NAME.replace(" ", "")}-source/',

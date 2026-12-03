@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>SimLink FPV – Guia de instalação</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d1b22; font-size: 11pt; line-height: 1.5; margin: 0; }
+  a { color: #e0402a; font-weight: 600; }
+  .cover { height: 255mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+           background: radial-gradient(120% 80% at 50% 0%, #2a1730 0%, #0d0d12 72%); color: #fff; border-radius: 10px;
+           page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cover img { width: 150px; height: 150px; }
+  .cover h1 { font-size: 40pt; margin: 22px 0 4px; letter-spacing: -1px; }
+  .cover h1 span { color: #ff7a2a; }
+  .cover .sub { font-size: 16pt; color: #e2dee8; margin: 0 0 30px; }
+  .cover .ver { font-size: 10pt; color: #a9a3b3; }
+  .dl { display: inline-block; margin: 10px 0 26px; padding: 14px 28px; border-radius: 99px; color: #fff !important; text-decoration: none;
+        background: linear-gradient(90deg, #FF8A1F, #F0244F); font-size: 14pt; font-weight: 700; }
+  h2 { font-size: 16pt; margin: 22px 0 8px; display: flex; align-items: center; gap: 10px; break-after: avoid; }
+  h2 .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+          color: #fff; font-size: 12pt; background: linear-gradient(135deg, #FF8A1F, #F0244F); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h3 { font-size: 12pt; margin: 14px 0 4px; }
+  p, li { margin: 4px 0; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  .box { border-radius: 8px; padding: 10px 14px; margin: 10px 0; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tip { background: #eef6ff; border-left: 4px solid #2f7de1; }
+  .warn { background: #fff4e8; border-left: 4px solid #ff8a1f; }
+  .link { background: #f6f3f8; border: 1px dashed #c9bfd3; word-break: break-all; font-size: 9.5pt; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 10pt; }
+  td, th { border-bottom: 1px solid #e4e0ea; padding: 7px 6px; vertical-align: top; text-align: left; }
+  th { background: #f6f3f8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  tr { break-inside: avoid; }
+  .step { break-inside: avoid; }
+  kbd { font-family: inherit; background: #f1eef4; border: 1px solid #d8d2df; border-radius: 4px; padding: 0 5px; font-size: 10pt; }
+  .foot { margin-top: 26px; font-size: 8.5pt; color: #77707f; border-top: 1px solid #e4e0ea; padding-top: 8px; }
+</style></head><body>
+
+<section class="cover">
+  <img src="../packaging/simlink-icon.svg" alt="">
+  <h1>SimLink <span>FPV</span></h1>
+  <p class="sub">Guia de instalação e uso</p>
+  <span class="dl">⬇ Download na área de membros · Aula 1</span>
+  <p class="ver">Versão 1.0.2 · Para DJI Goggles 2 e DJI Goggles Integra · Windows 10/11</p>
+</section>
+
+<h2>Antes de começar: confira os requisitos</h2>
+<table>
+  <tr><th style="width:34%">Item</th><th>O que precisa</th></tr>
+  <tr><td>Óculos</td><td><b>DJI Goggles 2</b> ou <b>DJI Goggles Integra</b>. O Goggles 3 ainda não é compatível.</td></tr>
+  <tr><td>Computador</td><td>Windows 10 ou 11 (64 bits)</td></tr>
+  <tr><td>Placa de vídeo</td><td>NVIDIA (GeForce GTX/RTX) ou AMD (Radeon), com o driver atualizado</td></tr>
+  <tr><td>Cabo</td><td>Cabo <b>de dados</b> USB-A para USB-C. Alguns cabos só carregam e não funcionam.</td></tr>
+  <tr><td>Driver da DJI</td><td>DJI Assistant 2 (Consumer Drones Series), gratuito. O passo 2 explica.</td></tr>
+  <tr><td>Simulador</td><td>Liftoff, Uncrashed, VelociDrone, TRYP FPV ou outro de sua preferência</td></tr>
+</table>
+
+<div class="step">
+<h2><span class="n">1</span>Baixe o SimLink FPV</h2>
+<ol>
+  <li>Na área de membros da Hotmart, abra a aula <b>1. Comece aqui: baixe o SimLink FPV</b>.</li>
+  <li>Role até <b>Material extra</b> e baixe o arquivo <b>SimLinkFPV-1.0.2-Setup.zip</b>.</li>
+  <li>Na pasta Downloads, clique com o botão direito no arquivo <b>.zip</b> e escolha <b>Extrair tudo…</b> → <b>Extrair</b>. Vai aparecer o arquivo <b>SimLinkFPV-1.0.2-Setup.exe</b>.</li>
+</ol>
+</div>
+
+<div class="step">
+<h2><span class="n">2</span>Instale o driver da DJI (DJI Assistant 2)</h2>
+<ol>
+  <li>Baixe o <b>DJI Assistant 2 (Consumer Drones Series)</b> no site oficial da DJI:<br>
+    <a href="https://www.dji.com/downloads/softwares/dji-assistant-2-consumer-drones-series">dji.com/downloads/softwares/dji-assistant-2-consumer-drones-series</a></li>
+  <li>Instale normalmente. Ele instala o driver USB que o computador usa para falar com os óculos.</li>
+  <li><b>Depois de instalar, feche o DJI Assistant 2 por completo</b>, inclusive o ícone perto do relógio do Windows (clique com o botão direito no ícone e depois em <b>Sair</b>).</li>
+</ol>
+<div class="box warn"><b>Importante:</b> com o DJI Assistant aberto, o SimLink não consegue usar os óculos. O próprio SimLink avisa quando isso acontece.</div>
+</div>
+
+<div class="step">
+<h2><span class="n">3</span>Instale o SimLink FPV</h2>
+<ol>
+  <li>Dê dois cliques no arquivo <b>SimLinkFPV-1.0.2-Setup.exe</b>.</li>
+  <li>Se aparecer a tela azul <b>"O Windows protegeu o computador"</b>, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. O aviso aparece porque o instalador ainda não tem assinatura digital paga. É normal em programas de desenvolvedores independentes.</li>
+  <li>Siga o instalador e deixe marcada a opção <b>Criar atalho na área de trabalho</b>.</li>
+</ol>
+<div class="box tip">Não precisa de senha de administrador: o SimLink instala só para o seu usuário.</div>
+</div>
+
+<div class="step">
+<h2><span class="n">4</span>Conecte os óculos e abra o Virtual Flight</h2>
+<ol>
+  <li>Ligue o cabo: a ponta <b>USB-A no computador</b> e a ponta <b>USB-C nos óculos</b>.</li>
+  <li>Ligue os óculos.</li>
+  <li>Nos óculos, entre em <b>More → DJI Virtual Flight</b> e deixe essa tela aberta.</li>
+</ol>
+</div>
+
+<div class="step">
+<h2><span class="n">5</span>Abra o SimLink FPV e transmita</h2>
+<ol>
+  <li>Abra o <b>SimLink FPV</b> pelo atalho da área de trabalho.</li>
+  <li>Na primeira vez, um <b>guia na tela</b> confere o driver, o DJI Assistant e os óculos. Siga os passos.</li>
+  <li>Se você tiver mais de um monitor, escolha em <b>Monitor</b> aquele onde o simulador abre (normalmente o principal).</li>
+  <li>Clique em <b>Iniciar transmissão</b>. Em poucos segundos a tela do computador aparece nos óculos.</li>
+</ol>
+<div class="box tip">Embaixo da janela, a linha de status mostra o modelo dos óculos e os quadros por segundo. O ideal é perto de <b>100 fps</b>.</div>
+</div>
+
+<div class="step">
+<h2><span class="n">6</span>Configure o simulador</h2>
+<ul>
+  <li>Abra o simulador no <b>mesmo monitor</b> escolhido no SimLink.</li>
+  <li>Use <b>tela cheia</b> ou <b>janela sem bordas</b>, de preferência em <b>1920 × 1080</b>, a resolução dos óculos. A imagem fica mais nítida e o jogo roda mais leve.</li>
+  <li>Ligue o rádio no computador pelo USB, em <b>modo joystick</b> (USB HID), e calibre no menu do simulador.</li>
+  <li>Ajuste nos óculos a <b>distância entre as lentes</b> e o <b>grau (dioptria)</b> até ver uma única imagem nítida.</li>
+</ul>
+<p>Para parar, volte à janela do SimLink e clique em <b>Parar</b>.</p>
+</div>
+
+<h2 style="break-before: page; margin-top: 0">Problemas comuns</h2>
+<table>
+  <tr><th style="width:38%">O SimLink mostra…</th><th>O que fazer</th></tr>
+  <tr><td><b>Feche o DJI Assistant 2</b> / <b>O DJI Assistant está usando os óculos</b></td><td>Feche o DJI Assistant, inclusive o ícone perto do relógio. Se ainda aparecer, abra o Gerenciador de Tarefas (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>) e finalize <b>DJIService</b> e <b>DJIBrowser</b>.</td></tr>
+  <tr><td><b>Esperando o DJI Virtual Flight</b></td><td>Nos óculos, abra <b>More → DJI Virtual Flight</b>. A transmissão começa sozinha.</td></tr>
+  <tr><td><b>Conecte os óculos</b> / óculos não aparecem</td><td>Confira se os óculos estão ligados e se o cabo é <b>de dados</b>. Troque de porta USB, de preferência uma traseira do PC.</td></tr>
+  <tr><td><b>Instale o driver USB da DJI</b></td><td>Instale o DJI Assistant 2 (passo 2) e depois feche-o.</td></tr>
+  <tr><td><b>A captura de tela falhou</b></td><td>Atualize o driver da placa de vídeo (NVIDIA App ou AMD Adrenalin) e tente de novo. Em <b>Avançado → Método de captura</b>, teste <b>Desktop Duplication</b>.</td></tr>
+  <tr><td>Nos óculos aparece <b>o monitor errado</b></td><td>Pare a transmissão, escolha o outro monitor em <b>Monitor</b> e inicie de novo.</td></tr>
+  <tr><td>Imagem <b>granulada</b> em cenas rápidas</td><td>Em <b>Quadros por segundo</b>, escolha <b>60</b>. Assim cada quadro recebe mais dados.</td></tr>
+  <tr><td><b>Goggles 3 ainda não é compatível</b></td><td>Esta versão funciona só com Goggles 2 e Goggles Integra.</td></tr>
+</table>
+<p>Se precisar de ajuda, clique em <b>Copiar diagnóstico</b> no rodapé do SimLink e envie o texto copiado junto com a sua mensagem.</p>
+
+<h2>Suporte</h2>
+<p>Fale com a gente pelo Instagram: <a href="https://www.instagram.com/rubbofilms/">@rubbofilms</a>. O botão <b>Suporte</b> do programa também abre o perfil.</p>
+
+<p class="foot">O SimLink FPV é um produto independente e não é afiliado, patrocinado nem endossado pela DJI. DJI, DJI Goggles 2, DJI Goggles Integra e DJI Assistant são marcas de seus respectivos donos. O SimLink FPV é baseado no projeto de software livre Goggles Bridge e é distribuído sob a licença GNU GPL-3.0. O código-fonte completo acompanha a instalação (arquivo source.zip na pasta do programa).</p>
+
+</body></html>

@@ -66,6 +66,31 @@
   <div class="dots" id="dots" aria-hidden="true"></div>
 </section>
 
+<section class="g3" id="g3" role="dialog" aria-modal="true" aria-label="DJI Goggles 3" hidden>
+  <div class="g3-card">
+    <div class="g3-head">
+      <span class="g3-badge">Experimental</span>
+      <h2>DJI Goggles 3 detectado</h2>
+    </div>
+    <div class="g3-risk" id="g3-risk">
+      <p>O Goggles 3 não tem o modo DJI Virtual Flight, então a transmissão usa um caminho diferente, baseado no projeto de código aberto <b>Shramko Goggles Link</b>. Antes de continuar, entenda os riscos:</p>
+      <ul>
+        <li>Ele ativa um <b>acesso de root temporário</b> nos óculos (desfeito ao desligá-los) e instala um receptor dentro deles.</li>
+        <li>Isso pode <b>afetar a garantia</b> da DJI e, em casos raros, <b>travar</b> os óculos. Para destravar, desligue e ligue de novo.</li>
+        <li>Este caminho <b>não foi testado</b> por nós em um Goggles 3 real. Você usa por sua conta e risco.</li>
+        <li>Mantenha os óculos ventilados e conecte-os só a um PC de confiança.</li>
+      </ul>
+      <label class="g3-check"><input type="checkbox" id="g3-accept"> Li e aceito os riscos.</label>
+    </div>
+    <pre class="g3-log" id="g3-log" hidden></pre>
+    <p class="g3-status" id="g3-status"></p>
+    <div class="g3-actions">
+      <button class="link" id="g3-close" type="button">Fechar</button>
+      <button class="button primary" id="g3-action" type="button" disabled>Continuar</button>
+    </div>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="app.js"></script>
 </body>

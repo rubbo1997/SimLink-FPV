@@ -18,6 +18,8 @@ import webbrowser
 from .. import __version__
 from . import updates
 from . import branding
+from . import goggles3 as g3
+from ..session import MODELS
 from .displays import list_displays
 from ..control import V1Stream
 from ..engine import CHOICES, MAX_FRAME_BYTES, NO_WINDOW, BridgeEngine, BridgeSettings, check_encoder, find_program
@@ -120,7 +122,10 @@ def assistant_running():
 
 def identify():
     """Read the model and identity from attached goggles without entering simulator mode."""
-    session, decoder = ControlSession(enter_simulator=False), V1Stream()
+    # also recognise Goggles 3 (ZV902) so the window can offer its experimental path; this only reads
+    # the identity (enter_simulator=False), it never puts the Goggles 3 into any mode
+    session = ControlSession(enter_simulator=False, models={**MODELS, 'ZV902': 'DJI Goggles 3'})
+    decoder = V1Stream()
     with ControlUsb(find_dll()) as usb:
         deadline = time.monotonic()+2
         while session.state != 'identified' and time.monotonic() < deadline:
@@ -183,6 +188,9 @@ class Desktop:
         self._stop = threading.Event()
         self._thread = None
         self._state = dict(phase='idle', problem=None, stats=None, oversize=0, log=None)
+        # DJI Goggles 3 (experimental): the bundled Shramko tool, and whether the user accepted its risk
+        self._g3 = g3.Launcher()
+        self._g3_accepted = False
         self._checks = (0, None)
         self._displays = []
         self._ffmpeg = find_ffmpeg()
@@ -262,13 +270,34 @@ class Desktop:
                                    or self._options['display_index'] not in {d['index'] for d in self._displays}):
                 # the saved display is gone, so fall back to the main one
                 self._options['display_index'] = next((d['index'] for d in self._displays if d['primary']), 0)
+        is_g3 = bool(self._device) and self._device.get('model') == 'DJI Goggles 3'
+        goggles3 = None
+        if is_g3:
+            goggles3 = dict(experimental=True, accepted=self._g3_accepted, available=g3.available(),
+                            support=branding.SUPPORT_URL, **self._g3.snapshot())
         return dict(app=dict(name=APP_NAME, version=__version__, platform=sys.platform, updatable=UPDATABLE,
                              support=bool(branding.SUPPORT_URL)),
                     checks=checks, displays=self._displays, options=dict(self._options),
                     choices=dict(fps=CHOICES['fps'], capture=CAPTURES, preset=CHOICES['preset'],
                                  keyframe_seconds=CHOICES['keyframe_seconds'], h264_profile=CHOICES['h264_profile'],
                                  usb_write_size=CHOICES['usb_write_size'], bitrates=self._bitrates()),
-                    frame_limit=MAX_FRAME_BYTES, onboarded=self._onboarded, **state)
+                    frame_limit=MAX_FRAME_BYTES, onboarded=self._onboarded, goggles3=goggles3, **state)
+
+    def accept_goggles3(self):
+        """Record that the user accepted the experimental Goggles 3 risk warning."""
+        self._g3_accepted = True
+        return dict(ok=True)
+
+    def start_goggles3(self):
+        """Launch the bundled Goggles 3 tool, once the risk is accepted and no normal stream runs."""
+        if not self._g3_accepted:
+            return dict(error='Aceite o aviso de risco antes de continuar.')
+        if self._running():
+            return dict(error='Pare a transmissão atual antes de usar o Goggles 3.')
+        return self._g3.start()
+
+    def stop_goggles3(self):
+        return self._g3.stop()
 
     def set_options(self, options):
         """Adopt and save changed options. Returns the problem when the engine refuses them."""
@@ -298,6 +327,10 @@ class Desktop:
                 return dict(ok=True)
             if self._updating:
                 return dict(ok=False)  # the app is about to close
+            if self._device and self._device.get('model') == 'DJI Goggles 3':
+                # Goggles 3 has no Virtual Flight; it uses its own experimental path, never this engine
+                self._state.update(phase='error', problem=dict(code='goggles3', message='ZV902'))
+                return dict(ok=False)
             checks = self._preflight()
             for name in ('driver', 'assistant', 'screen', 'ffmpeg'):
                 if not checks[name]['ok']:
@@ -313,6 +346,7 @@ class Desktop:
 
     def stop(self):
         self._stop.set()
+        self._g3.stop()
         return dict(ok=True)
 
     def _fail(self, message):
