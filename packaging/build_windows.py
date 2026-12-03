@@ -53,7 +53,7 @@ def main():
     if sha256(archive) != FFMPEG_SHA256:
         raise SystemExit(f'{archive} does not match the pinned FFmpeg checksum. Delete it and build again')
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed', '--name', APP_NAME,
-                    '--icon', str(ROOT/'packaging'/'goggles-bridge.ico'),
+                    '--icon', str(ROOT/'packaging'/'simlink.ico'),
                     '--add-data', f"{ROOT/'goggles_bridge'/'app'/'ui'};goggles_bridge/app/ui",
                     # PyUSB loads its backends by name at run time
                     '--hidden-import', 'usb.backend.libusb0', '--hidden-import', 'usb.backend.libusb1',
