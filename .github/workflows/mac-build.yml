@@ -16,14 +16,27 @@ jobs:
         with:
           python-version: '3.12'
       - name: Instalar dependencias
+        shell: bash
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-app.txt pyinstaller==6.22.3
+          set -o pipefail
+          python -m pip install --upgrade pip 2>&1 | tee -a build-mac.log
+          python -m pip install -r requirements-app.txt pyinstaller==6.22.3 2>&1 | tee -a build-mac.log
       - name: Compilar (sem assinatura)
-        run: python packaging/build_macos.py
+        shell: bash
+        run: |
+          set -o pipefail
+          python packaging/build_macos.py 2>&1 | tee -a build-mac.log
+      - name: Subir o log do build (sempre)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-mac.log
+          if-no-files-found: warn
       - name: Subir o .dmg
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: SimLinkFPV-macOS
           path: dist/SimLinkFPV-*.dmg
-          if-no-files-found: error
+          if-no-files-found: warn
