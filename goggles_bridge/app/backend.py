@@ -344,7 +344,10 @@ class Desktop:
             if event == 'waiting':
                 state.update(phase='waiting', problem=dict(code=problem_code(row['message']), message=row['message']))
             elif event == 'connected':
-                state.update(phase='connecting', problem=None)
+                # the engine reconnects every few seconds while Virtual Flight is closed and reports that only
+                # once, so keep telling the user to open it instead of flipping back to "connecting"
+                if not (state['phase'] == 'waiting' and (state['problem'] or {}).get('code') == 'virtual_flight'):
+                    state.update(phase='connecting', problem=None)
             elif event == 'ready':
                 state['phase'] = 'ready'
                 self._device = describe(row['model'], row['identity'])

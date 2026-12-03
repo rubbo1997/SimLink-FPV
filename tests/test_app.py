@@ -86,6 +86,20 @@ class AppTests(unittest.TestCase):
         app.stop()
         self.assertIsNone(self.wait_for(app, 'idle')['stats'])
 
+    def test_virtual_flight_hint_survives_reconnects(self):
+        # the order the engine logs while Virtual Flight stays closed: one waiting event, then quiet retries
+        events = (dict(event='connected', attempt=1), dict(event='waiting', message=SIMULATOR_SILENT),
+                  dict(event='connected', attempt=2), dict(event='connected', attempt=3))
+        app = self.app(events)
+        app.start()
+        state = self.wait_for(app, 'waiting')
+        self.assertEqual((state['phase'], state['problem']['code']), ('waiting', 'virtual_flight'))
+        app._event(dict(event='connected', attempt=4))
+        self.assertEqual(app.snapshot()['phase'], 'waiting')
+        app._event(dict(event='ready', model='DJI Goggles 2', identity='E3T ZV900 AC Dec 24 2024|12:34:04'))
+        self.assertEqual(app.snapshot()['phase'], 'ready')
+        app.stop()
+
     def test_goggles_are_identified_and_untested_firmware_is_flagged(self):
         tested = describe('DJI Goggles 2', 'E3T ZV900 AC Aug 11 2026|07:21:27')
         self.assertEqual((tested['build'], tested['version'], tested['tested']), ('Aug 11 2026', '01.14.00.00', True))
