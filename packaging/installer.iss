@@ -1,15 +1,19 @@
-; Inno Setup script for the Goggles Bridge installer. packaging/build_windows.py passes /DVersion
-#define Name "Goggles Bridge"
+﻿; Inno Setup script for the SimLink FPV installer. packaging/build_windows.py passes /DVersion, /DName and /DPublisher
+#ifndef Name
+  #define Name "SimLink FPV"
+#endif
+#ifndef Publisher
+  #define Publisher "SimLink FPV"
+#endif
 #ifndef Version
   #define Version "0.0.0"
 #endif
 
 [Setup]
-AppId={{4BEF1AEE-4D83-4F9B-9B91-C31BE10F9FB1}
+AppId={{426D5B29-90DE-4E4B-B2DA-0DB7378E4903}
 AppName={#Name}
 AppVersion={#Version}
-AppPublisher=Goggles Bridge contributors
-AppPublisherURL=https://github.com/Ammaar-Alam/goggles-bridge
+AppPublisher={#Publisher}
 ; installs for the current user, so no administrator prompt
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\{#Name}
@@ -17,7 +21,7 @@ DefaultGroupName={#Name}
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
 OutputDir=..\dist
-OutputBaseFilename=GogglesBridge-{#Version}-Setup
+OutputBaseFilename={#StringChange(Name, ' ', '')}-{#Version}-Setup
 SetupIconFile=goggles-bridge.ico
 UninstallDisplayIcon={app}\{#Name}.exe
 WizardStyle=modern
@@ -26,8 +30,11 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
+[Languages]
+Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
+Name: "desktopicon"; Description: "Criar atalho na área de trabalho"
 
 [Files]
 Source: "..\dist\{#Name}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
@@ -37,6 +44,6 @@ Name: "{group}\{#Name}"; Filename: "{app}\{#Name}.exe"
 Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Name}.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#Name}.exe"; Description: "Open {#Name}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#Name}.exe"; Description: "Abrir o {#Name}"; Flags: nowait postinstall skipifsilent
 ; an update started from the app installs silently, so reopen the app afterward
 Filename: "{app}\{#Name}.exe"; Flags: nowait; Check: WizardSilent

@@ -9,57 +9,60 @@
   };
   const NAMES = {
     capture: CAPTURE,
-    keyframe_seconds: { 1: '1 second', 3: '3 seconds' },
+    keyframe_seconds: { 1: '1 segundo', 3: '3 segundos' },
     h264_profile: { high: 'High', baseline: 'Baseline' },
     preset: { p1: 'p1', p4: 'p4' },
     usb_write_size: { 16384: '16 KB', 2048: '2 KB' },
   };
   const BASIC = [
-    { key: 'display_index', label: 'Display', kind: 'display' },
-    { key: 'fps', label: 'Frame rate', kind: 'segment',
-      info: 'Frames sent to the goggles each second. At the same bitrate, a higher frame rate leaves less data for each frame.' },
+    { key: 'display_index', label: 'Monitor', kind: 'display' },
+    { key: 'fps', label: 'Quadros por segundo', kind: 'segment',
+      info: 'Quadros enviados aos óculos por segundo. Com o mesmo bitrate, mais quadros deixam menos dados para cada quadro.' },
     { key: 'bitrate_mbps', label: 'Bitrate', kind: 'select',
-      info: 'Video data sent each second. Automatic selects the highest bitrate tested at the chosen frame rate.' },
-    { key: 'show_cursor', label: 'Mouse pointer', kind: 'switch' },
+      info: 'Dados de vídeo enviados por segundo. Automático usa o maior bitrate testado para a taxa de quadros escolhida.' },
+    { key: 'show_cursor', label: 'Ponteiro do mouse', kind: 'switch' },
   ];
   const ADVANCED = [
-    { key: 'capture', label: 'Capture method', kind: 'select', windows: true,
-      info: 'Windows Graphics Capture scales the picture on the GPU. Desktop Duplication scales it on the CPU. Use it if capture fails. With more than one graphics adapter, Desktop Duplication can number displays differently from the Display setting.' },
-    { key: 'keyframe_seconds', label: 'Keyframe interval', kind: 'select',
-      info: 'Time between complete pictures. The goggles need a complete picture to start or recover the image.' },
-    { key: 'h264_profile', label: 'H.264 profile', kind: 'select',
-      info: 'High compresses more efficiently. Baseline is simpler to decode.' },
-    { key: 'preset', label: 'Encoder preset', kind: 'select', windows: true,
-      info: 'p1 encodes fastest. p4 keeps more fine detail and takes longer.' },
-    { key: 'adaptive_quant', label: 'Adaptive quantization', kind: 'switch', windows: true,
-      info: 'Gives detailed areas of each frame more data. Its effect on delay is unmeasured.' },
-    { key: 'low_latency', label: 'Low-latency delivery', kind: 'switch',
-      info: 'Sends each frame as soon as it is encoded. Turn it off only to troubleshoot.' },
-    { key: 'usb_write_size', label: 'USB write size', kind: 'select',
-      info: 'The most data sent in one USB write. 16 KB is the tested default.' },
+    { key: 'capture', label: 'Método de captura', kind: 'select', windows: true,
+      info: 'Windows Graphics Capture redimensiona a imagem na placa de vídeo. Desktop Duplication usa o processador: use se a captura falhar. Com mais de uma placa de vídeo, o Desktop Duplication pode numerar os monitores de outro jeito.' },
+    { key: 'keyframe_seconds', label: 'Intervalo de keyframe', kind: 'select',
+      info: 'Tempo entre imagens completas. Os óculos precisam de uma imagem completa para começar ou recuperar o vídeo.' },
+    { key: 'h264_profile', label: 'Perfil H.264', kind: 'select',
+      info: 'High comprime melhor. Baseline é mais simples de decodificar.' },
+    { key: 'preset', label: 'Preset do codificador', kind: 'select', windows: true,
+      info: 'p1 é o mais rápido. p4 guarda mais detalhes e demora mais.' },
+    { key: 'adaptive_quant', label: 'Quantização adaptativa', kind: 'switch', windows: true,
+      info: 'Dá mais dados às áreas detalhadas de cada quadro. O efeito no atraso não foi medido.' },
+    { key: 'low_latency', label: 'Envio de baixa latência', kind: 'switch',
+      info: 'Envia cada quadro assim que fica pronto. Desligue só para diagnosticar problemas.' },
+    { key: 'usb_write_size', label: 'Tamanho do envio USB', kind: 'select',
+      info: 'Máximo de dados por envio USB. 16 KB é o padrão testado.' },
   ];
   // headline and recovery for each problem the engine reports
   const PROBLEMS = {
-    virtual_flight: ['Waiting for DJI Virtual Flight', 'On the goggles, go to More > DJI Virtual Flight. Streaming starts when it opens.'],
-    unplugged: ['Goggles disconnected', 'Reconnect the cable. Streaming resumes when the goggles are back.'],
-    slow_link: ['The USB connection is too slow', 'Unplug the cable and plug it in again. If it repeats, try another port or cable.'],
-    rejected: ['The goggles refused the stream', 'On the goggles, leave Virtual Flight and open it again. Then start streaming.'],
-    unsupported: ['These goggles are not supported', 'Goggles Bridge supports DJI Goggles 2 and DJI Goggles Integra.'],
-    oversize: ['Frames are too large for the goggles', 'Select a lower bitrate, and then start streaming.'],
-    no_video: ['The display stopped sending frames', 'Check that the display is on, and then start streaming.'],
-    encoder: ['Screen capture failed', null],
-    other: ['Streaming stopped', null],
+    virtual_flight: ['Esperando o DJI Virtual Flight', 'Nos óculos, abra More > DJI Virtual Flight. A transmissão começa quando ele abrir.'],
+    busy: ['O DJI Assistant está usando os óculos', 'Feche o DJI Assistant 2 (inclusive o ícone perto do relógio). A transmissão continua sozinha.'],
+    goggles3: ['Goggles 3 ainda não é compatível', 'Esta versão funciona com DJI Goggles 2 e DJI Goggles Integra. O suporte ao Goggles 3 está em desenvolvimento.'],
+    unplugged: ['Óculos desconectados', 'Reconecte o cabo. A transmissão volta quando os óculos voltarem.'],
+    slow_link: ['A conexão USB está lenta demais', 'Tire o cabo e coloque de novo. Se repetir, troque de porta ou de cabo.'],
+    rejected: ['Os óculos recusaram a transmissão', 'Nos óculos, saia do Virtual Flight e abra de novo. Depois inicie a transmissão.'],
+    unsupported: ['Estes óculos não são compatíveis', 'O SimLink FPV funciona com DJI Goggles 2 e DJI Goggles Integra.'],
+    oversize: ['Quadros grandes demais para os óculos', 'Escolha um bitrate menor e inicie a transmissão.'],
+    no_video: ['O monitor parou de enviar imagem', 'Confira se o monitor está ligado e inicie a transmissão.'],
+    encoder: ['A captura de tela falhou', null],
+    other: ['A transmissão parou', null],
   };
-  const BUSY = { checking: ['Starting', 'Checking screen capture.'], connecting: ['Connecting to the goggles', ''],
-    ready: ['Connecting to the goggles', ''] };
+  const BUSY = { checking: ['Iniciando', 'Testando a captura de tela.'], connecting: ['Conectando aos óculos', ''],
+    ready: ['Conectando aos óculos', ''] };
   const GUIDE = {
-    welcome: ['Your screen, in your goggles', 'Goggles Bridge sends this computer’s screen to DJI Goggles 2 or DJI Goggles Integra over a USB cable.'],
-    driver: ['Install the DJI USB driver', 'Install DJI Assistant 2 (Consumer Drones Series). It includes the USB driver for the goggles.'],
-    screen: ['Allow screen recording', 'Goggles Bridge needs permission to send this Mac’s screen. Turn it on in System Settings, and then reopen the app.'],
-    cable: ['Connect the goggles', 'Use a USB-A to USB-C data cable, with the USB-A end in this computer. Then power the goggles on.'],
-    display: ['Choose a display', 'The goggles show one display. Select the one to send.'],
-    flight: ['Open DJI Virtual Flight', 'On the goggles, go to More > DJI Virtual Flight. Then start streaming.'],
-    done: ['Streaming', 'Put the goggles on. To stop or change settings, return to this window.'],
+    welcome: ['Seu simulador nos seus óculos', 'O SimLink FPV manda a tela deste computador para os DJI Goggles 2 ou Goggles Integra pelo cabo USB. Voe Liftoff, Uncrashed, VelociDrone e outros com os óculos.'],
+    driver: ['Instale o driver USB da DJI', 'Instale o DJI Assistant 2 (Consumer Drones Series). Ele traz o driver USB dos óculos. Depois de instalar, feche o DJI Assistant.'],
+    assistant: ['Feche o DJI Assistant 2', 'Ele ocupa a conexão USB dos óculos. Feche a janela e o ícone perto do relógio.'],
+    screen: ['Permita a gravação de tela', 'O SimLink FPV precisa de permissão para enviar a tela deste Mac. Ative nos Ajustes do Sistema e abra o app de novo.'],
+    cable: ['Conecte os óculos', 'Use um cabo de dados USB-A para USB-C, com a ponta USB-A no computador. Depois ligue os óculos.'],
+    display: ['Escolha o monitor', 'Os óculos mostram um monitor. Escolha o monitor onde o simulador abre (normalmente o principal).'],
+    flight: ['Abra o DJI Virtual Flight', 'Nos óculos, vá em More > DJI Virtual Flight. Depois inicie a transmissão.'],
+    done: ['Transmitindo', 'Coloque os óculos e abra o simulador em tela cheia, de preferência em 1920 × 1080. Para parar ou mudar as configurações, volte a esta janela.'],
   };
   const params = new URLSearchParams(location.search);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -96,8 +99,8 @@
     toastTimer = setTimeout(() => { node.hidden = true; }, 2600);
   }
   const active = s => !['idle', 'error'].includes(s.phase);
-  const firmware = d => (d.version ? `Firmware ${d.version}` : `Firmware build ${d.build}`);
-  const untested = d => `Firmware build ${d.build} hasn't been tested with Goggles Bridge.`;
+  const firmware = d => (d.version ? `Firmware ${d.version}` : `Firmware de ${d.build}`);
+  const untested = d => `O firmware de ${d.build} ainda não foi testado.`;
   const start = () => api.start().then(refresh), stop = () => api.stop().then(refresh);
 
   // one drawing for every state: computer, cable, goggles
@@ -142,29 +145,32 @@
     const fault = failed || phase === 'waiting' ? (PROBLEMS[problem.code] || PROBLEMS.other) : null;
     const cableFault = ['unplugged', 'slow_link'].includes(problem.code) && phase === 'waiting';
 
-    let headline, subline, look, action = { label: 'Start streaming', kind: 'start', run: start };
+    let headline, subline, look, action = { label: 'Iniciar transmissão', kind: 'start', run: start };
     if (!c.driver.ok) {
-      [headline, subline, look] = ['Install the DJI USB driver', GUIDE.driver[1], 'driver'];
-      action = { label: 'Get DJI Assistant 2', kind: 'start', run: () => api.open_link('driver') };
+      [headline, subline, look] = [GUIDE.driver[0], GUIDE.driver[1], 'driver'];
+      action = { label: 'Baixar DJI Assistant 2', kind: 'start', run: () => api.open_link('driver') };
+    } else if (c.assistant && !c.assistant.ok && !active(s)) {
+      [headline, subline, look] = [...GUIDE.assistant, 'driver'];
+      action.disabled = true;
     } else if (!c.screen.ok) {
       [headline, subline, look] = [...GUIDE.screen, 'driver'];
-      action = { label: 'Open Settings', kind: 'start', run: () => api.open_link('screen') };
+      action = { label: 'Abrir Ajustes', kind: 'start', run: () => api.open_link('screen') };
     } else if (!c.ffmpeg.ok) {
-      [headline, subline, look] = ['FFmpeg not found', 'Reinstall Goggles Bridge. From the repository, set GOGGLES_FFMPEG to an FFmpeg executable.', 'error'];
+      [headline, subline, look] = ['FFmpeg não encontrado', 'Reinstale o SimLink FPV.', 'error'];
       action.disabled = true;
     } else if (fault) {
       headline = fault[0];
       subline = fault[1] || problem.message.split('\n')[0];
       look = failed ? 'error' : cableFault ? 'unplugged' : 'waiting';
-      action = failed ? { ...action, label: 'Try again' } : { label: 'Stop', kind: 'stop', run: stop };
+      action = failed ? { ...action, label: 'Tentar de novo' } : { label: 'Parar', kind: 'stop', run: stop };
     } else if (live) {
-      [headline, look] = [`Streaming to ${s.device ? s.device.model : 'the goggles'}`, 'streaming'];
-      subline = `1920 × 1080 at ${o.fps} fps and ${bitrate} Mbps.`;
-      action = { label: 'Stop', kind: 'stop', run: stop };
+      [headline, look] = [`Transmitindo para ${s.device ? s.device.model : 'os óculos'}`, 'streaming'];
+      subline = `1920 × 1080 a ${o.fps} fps e ${bitrate} Mbps.`;
+      action = { label: 'Parar', kind: 'stop', run: stop };
     } else if (active(s)) {
-      [headline, subline] = BUSY[phase] || ['Starting', ''];
+      [headline, subline] = BUSY[phase] || ['Iniciando', ''];
       look = 'waiting';
-      action = { label: 'Stop', kind: 'stop', run: stop };
+      action = { label: 'Parar', kind: 'stop', run: stop };
     } else if (c.attached === false) {
       [headline, subline, look] = [GUIDE.cable[0], GUIDE.cable[1], 'unplugged'];
       action.disabled = true;
@@ -173,18 +179,19 @@
       [headline, subline, look] = [GUIDE.flight[0], GUIDE.flight[1], 'idle'];
     }
     const stats = live && s.stats ? [`${Math.round(s.stats.fps)} fps`,
-      `largest frame ${Math.round(s.stats.frame_bytes_max / 1000)} of ${Math.round(s.frame_limit / 1000)} KB`,
-      `USB send ${s.stats.send_ms_p95.toFixed(1)} ms`, ...(s.oversize ? [`${s.oversize} skipped`] : [])].join(' · ') : '';
+      `maior quadro ${Math.round(s.stats.frame_bytes_max / 1000)} de ${Math.round(s.frame_limit / 1000)} KB`,
+      `envio USB ${s.stats.send_ms_p95.toFixed(1)} ms`, ...(s.oversize ? [`${s.oversize} pulados`] : [])].join(' · ') : '';
     const checks = [];
-    if (c.driver.needed) checks.push(['DJI driver', c.driver.ok ? 'done' : 'attention', c.driver.ok ? 'Installed' : 'Not installed']);
-    if (c.screen.needed) checks.push(['Screen recording', c.screen.ok ? 'done' : 'attention', c.screen.ok ? 'Allowed' : 'Not allowed']);
+    if (c.driver.needed) checks.push(['Driver DJI', c.driver.ok ? 'done' : 'attention', c.driver.ok ? 'Instalado' : 'Não instalado']);
+    if (c.assistant && c.assistant.needed) checks.push(['DJI Assistant', c.assistant.ok ? 'done' : 'attention', c.assistant.ok ? 'Fechado' : 'Aberto: feche']);
+    if (c.screen.needed) checks.push(['Gravação de tela', c.screen.ok ? 'done' : 'attention', c.screen.ok ? 'Permitida' : 'Não permitida']);
     const d = s.device;
-    checks.push([d ? d.model : 'Goggles',
+    checks.push([d ? d.model : 'Óculos',
       d && d.tested === false ? 'attention' : c.attached ? 'done' : c.attached === false && c.driver.ok ? 'attention' : 'todo',
-      d ? firmware(d) : c.attached ? 'Connected' : c.attached === false ? 'Not connected' : 'Not checked']);
-    const notice = d && d.tested === false ? `${untested(d)} Tested firmware: ${d.tested_versions.join(' and ')}.` : '';
+      d ? firmware(d) : c.attached ? 'Conectados' : c.attached === false ? 'Não conectados' : 'Não verificado']);
+    const notice = d && d.tested === false ? `${untested(d)} Firmwares testados: ${d.tested_versions.join(' e ')}.` : '';
     checks.push(['Virtual Flight', live || phase === 'ready' ? 'done' : active(s) && !cableFault ? 'busy' : 'todo',
-      live || phase === 'ready' ? 'Open' : active(s) && !cableFault ? 'Waiting' : 'Checked on start']);
+      live || phase === 'ready' ? 'Aberto' : active(s) && !cableFault ? 'Esperando' : 'Verificado ao iniciar']);
     return { display, headline, subline, look, action, stats, checks, notice };
   }
 
@@ -198,10 +205,10 @@
   function thumbs(node, s) {
     once(`thumbs-${node.id}`, [s.displays, s.options.display_index], () => {
       node.setAttribute('role', 'radiogroup');
-      node.setAttribute('aria-label', 'Display');
+      node.setAttribute('aria-label', 'Monitor');
       node.replaceChildren(...s.displays.map(d => {
         const button = el('button', { className: 'display', type: 'button', role: 'radio', text: String(d.index + 1),
-          title: `${d.name}: ${d.width} × ${d.height}${d.hz ? `, ${d.hz} Hz` : ''}` });
+          title: `Monitor ${d.index + 1}${d.primary ? ' (principal)' : ''}: ${d.width} × ${d.height}${d.hz ? `, ${d.hz} Hz` : ''}` });
         button.setAttribute('aria-checked', d.index === s.options.display_index);
         button.setAttribute('aria-label', button.title);
         button.style.aspectRatio = d.width / d.height;
@@ -219,7 +226,7 @@
           el('circle', { svg: true, cx: 8, cy: 8, r: 6.4 }), el('path', { svg: true, d: 'M8 7.3v3.6M8 4.9v.2' }));
         const tip = el('span', { className: 'tip', role: 'tooltip', id: `tip-${row.key}`, text: row.info });
         const button = el('button', { className: 'info', type: 'button' }, icon);
-        button.setAttribute('aria-label', `About ${row.label.toLowerCase()}`);
+        button.setAttribute('aria-label', `Sobre ${row.label.toLowerCase()}`);
         button.setAttribute('aria-describedby', tip.id);
         label.append(el('span', { className: 'hint' }, button, tip));
       }
@@ -282,6 +289,8 @@
     picture.setAttribute('aria-label', m.headline);
     $('#version').textContent = `${s.app.name} ${s.app.version}`;
     $('#update').hidden = !s.app.updatable;
+    $('#support').hidden = !s.app.support;
+    $('#brand-name').textContent = s.app.name;
 
     once('checks', m.checks, () => {
       $('#checks').replaceChildren(...m.checks.map(([name, state, note]) => {
@@ -320,7 +329,7 @@
     once('thumb', o.fps, placeThumb);
     const rates = s.choices.bitrates[o.fps];
     fill('bitrate_mbps', [null, ...rates.allowed],
-      { '': `Automatic (${rates.auto} Mbps)`, ...Object.fromEntries(rates.allowed.map(r => [r, `${r} Mbps`])) }, o.bitrate_mbps);
+      { '': `Automático (${rates.auto} Mbps)`, ...Object.fromEntries(rates.allowed.map(r => [r, `${r} Mbps`])) }, o.bitrate_mbps);
     for (const key of ['capture', 'keyframe_seconds', 'h264_profile', 'preset', 'usb_write_size']) {
       fill(key, s.choices[key], NAMES[key], o[key]);
     }
@@ -338,7 +347,7 @@
     rest();
   }
 
-  const guideSteps = s => ['welcome', ...(s.checks.driver.needed ? ['driver'] : []), ...(s.checks.screen.needed ? ['screen'] : []), 'cable',
+  const guideSteps = s => ['welcome', ...(s.checks.driver.needed ? ['driver'] : []), ...(s.checks.assistant && s.checks.assistant.needed ? ['assistant'] : []), ...(s.checks.screen.needed ? ['screen'] : []), 'cable',
     ...(s.displays.length > 1 ? ['display'] : []), 'flight', 'done'];
 
   function go(step) {
@@ -367,6 +376,7 @@
   function resumeStep(s) {
     if (s.phase === 'streaming') return 'done';
     if (!s.checks.driver.ok) return 'driver';
+    if (s.checks.assistant && !s.checks.assistant.ok) return 'assistant';
     if (!s.checks.screen.ok) return 'screen';
     return s.checks.attached === false ? 'cable' : 'flight';
   }
@@ -385,36 +395,39 @@
     thumbs(picker, s);
 
     // a detected step shows a check and waits for the user to continue
-    let label = 'Continue', kind = 'start', run = next, disabled = false, status = '', state = '';
-    let look = { welcome: 'welcome', driver: 'driver', screen: 'driver', cable: 'unplugged', display: 'idle', flight: 'idle', done: 'streaming' }[step];
+    let label = 'Continuar', kind = 'start', run = next, disabled = false, status = '', state = '';
+    let look = { welcome: 'welcome', driver: 'driver', assistant: 'driver', screen: 'driver', cable: 'unplugged', display: 'idle', flight: 'idle', done: 'streaming' }[step];
     if (step === 'welcome') {
-      label = 'Set up';
+      label = 'Configurar';
     } else if (step === 'driver') {
-      if (s.checks.driver.ok) [status, state, look] = ['Driver installed', 'done', 'unplugged'];
-      else [label, run, status, state] = ['Get DJI Assistant 2', () => api.open_link('driver'), 'Waiting for the driver', 'waiting'];
+      if (s.checks.driver.ok) [status, state, look] = ['Driver instalado', 'done', 'unplugged'];
+      else [label, run, status, state] = ['Baixar DJI Assistant 2', () => api.open_link('driver'), 'Esperando o driver', 'waiting'];
+    } else if (step === 'assistant') {
+      if (s.checks.assistant.ok) [status, state, look] = ['DJI Assistant fechado', 'done', 'unplugged'];
+      else [disabled, status, state] = [true, 'O DJI Assistant ainda está aberto', 'waiting'];
     } else if (step === 'screen') {
-      if (s.checks.screen.ok) [status, state, look] = ['Screen recording allowed', 'done', 'unplugged'];
-      else [label, run, status, state] = ['Open Settings', () => api.open_link('screen'), 'Waiting for permission', 'waiting'];
+      if (s.checks.screen.ok) [status, state, look] = ['Gravação de tela permitida', 'done', 'unplugged'];
+      else [label, run, status, state] = ['Abrir Ajustes', () => api.open_link('screen'), 'Esperando a permissão', 'waiting'];
     } else if (step === 'cable') {
       const d = s.device;
-      if (s.checks.attached === true && d && d.tested === false) [status, state, look] = [`${d.model} connected. ${untested(d)}`, 'warn', 'idle'];
-      else if (s.checks.attached === true) [status, state, look] = [d ? `${d.model} connected. ${firmware(d)}.` : 'Goggles connected', 'done', 'idle'];
-      else if (s.checks.attached === null) status = 'This computer cannot check the USB port.';
-      else [disabled, status, state] = [true, 'Waiting for the goggles', 'waiting'];
+      if (s.checks.attached === true && d && d.tested === false) [status, state, look] = [`${d.model} conectados. ${untested(d)}`, 'warn', 'idle'];
+      else if (s.checks.attached === true) [status, state, look] = [d ? `${d.model} conectados. ${firmware(d)}.` : 'Óculos conectados', 'done', 'idle'];
+      else if (s.checks.attached === null) status = 'Este computador não consegue verificar a porta USB.';
+      else [disabled, status, state] = [true, 'Esperando os óculos', 'waiting'];
     } else if (step === 'flight') {
       if (s.phase === 'streaming') return go('done');
       if (s.phase === 'error') {
         const fault = PROBLEMS[s.problem.code] || PROBLEMS.other;
-        [label, run, state, look] = ['Try again', start, 'bad', 'error'];
+        [label, run, state, look] = ['Tentar de novo', start, 'bad', 'error'];
         status = `${fault[0]}. ${fault[1] || s.problem.message.split('\n')[0]}`;
       } else if (active(s)) {
-        [label, kind, run, state, look] = ['Cancel', 'stop', stop, 'waiting', 'waiting'];
-        status = s.phase === 'waiting' ? (PROBLEMS[s.problem.code] || PROBLEMS.other)[0] : (BUSY[s.phase] || ['Starting'])[0];
+        [label, kind, run, state, look] = ['Cancelar', 'stop', stop, 'waiting', 'waiting'];
+        status = s.phase === 'waiting' ? (PROBLEMS[s.problem.code] || PROBLEMS.other)[0] : (BUSY[s.phase] || ['Iniciando'])[0];
       } else {
-        [label, run] = ['Start streaming', start];
+        [label, run] = ['Iniciar transmissão', start];
       }
     } else if (step === 'done') {
-      [label, run] = ['Done', closeGuide];
+      [label, run] = ['Pronto', closeGuide];
     }
     $('.guide .scene').dataset.state = look;
     const button = $('#guide-action');
@@ -431,7 +444,7 @@
       line.classList.add('fresh');
     }
     const skip = $('#guide-skip');
-    skip.textContent = s.onboarded ? 'Close' : 'Skip';
+    skip.textContent = s.onboarded ? 'Fechar' : 'Pular';
     skip.style.visibility = step === 'done' ? 'hidden' : '';
   }
 
@@ -446,17 +459,17 @@
     const button = $('#update');
     const found = await api.check_update();
     if (found.version) {
-      button.textContent = `Update to ${found.version}`;
+      button.textContent = `Atualizar para ${found.version}`;
       button.onclick = async () => {
         button.disabled = updating = true;
-        button.textContent = `Downloading ${found.version}`;
+        button.textContent = `Baixando ${found.version}`;
         const result = await api.install_update();
         if (!result.error) return;
         toast(result.error);
         button.disabled = updating = false;
-        button.textContent = `Update to ${found.version}`;
+        button.textContent = `Atualizar para ${found.version}`;
       };
-    } else if (asked) toast(found.error || `${snap.app.name} is up to date`);
+    } else if (asked) toast(found.error || `${snap.app.name} está atualizado`);
   }
 
   async function refresh() {
@@ -476,7 +489,7 @@
     buildRows($('#basic'), BASIC);
     buildRows($('#advanced'), ADVANCED);
     for (const node of $$('[data-link]')) node.onclick = () => api.open_link(node.dataset.link);
-    $('#diagnostics').onclick = () => api.diagnostics().then(() => toast('Diagnostics copied'));
+    $('#diagnostics').onclick = () => api.diagnostics().then(() => toast('Diagnóstico copiado'));
     $('#open-guide').onclick = () => openGuide(resumeStep(snap));
     $('#guide-skip').onclick = closeGuide;
     addEventListener('keydown', event => {

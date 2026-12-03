@@ -14,13 +14,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from goggles_bridge import __version__
 from goggles_bridge.app.backend import APP_NAME
+from goggles_bridge.app import branding
 
 # the build the bridge is tested with; its gfxcapture repeats frames on a still screen, release 9.0 does not
 FFMPEG = 'ffmpeg-2026-11-05-git-0893feba65-essentials_build'
 FFMPEG_URL = f'https://github.com/GyanD/codexffmpeg/releases/download/2026-11-05-git-0893feba65/{FFMPEG}.zip'
 FFMPEG_SHA256 = '763ca14d6896b4d8aabde8ff90be4f1428f8a21bd43e438a371be6d7ebf891a6'
-NOTICES = f'''{APP_NAME} is licensed under the GNU General Public License v3.0. See LICENSE.txt.
-Source code: https://github.com/Ammaar-Alam/goggles-bridge
+NOTICES = f'''{APP_NAME} é licenciado sob a GNU General Public License v3.0 (GPL-3.0-only). Veja LICENSE.txt.
+{APP_NAME} is licensed under the GNU General Public License v3.0 only. See LICENSE.txt.
+
+{APP_NAME} é derivado do Goggles Bridge, de Ammaar Alam e colaboradores: {branding.UPSTREAM_URL}
+O código-fonte completo desta versão está em source.zip, nesta mesma pasta.
+The complete source code of this version is in source.zip, in this folder.
 
 This app includes:
 - FFmpeg ({FFMPEG}), built by Gyan Doshi and licensed under the GPL v3.
@@ -59,13 +64,19 @@ def main():
         for member, target in ((f'{FFMPEG}/bin/ffmpeg.exe', 'ffmpeg.exe'), (f'{FFMPEG}/LICENSE', 'LICENSE.txt')):
             (app/'ffmpeg'/target).write_bytes(bundle.read(member))
     shutil.copyfile(ROOT/'LICENSE', app/'LICENSE.txt')
+    # GPL-3.0 section 6(d): the corresponding source ships next to the program
+    subprocess.run(['git', 'archive', '--format=zip', f'--prefix={APP_NAME.replace(" ", "")}-source/',
+                    '-o', str(app/'source.zip'), 'HEAD'], check=True, cwd=ROOT)
     (app/'NOTICES.txt').write_text(NOTICES, encoding='utf-8')
-    compiler = shutil.which('iscc') or r'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
-    if not Path(compiler).is_file():
+    compiler = shutil.which('iscc') or next(
+        (str(c) for c in (Path(r'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'),
+                          Path.home()/'AppData'/'Local'/'Programs'/'Inno Setup 6'/'ISCC.exe') if c.is_file()), '')
+    if not compiler or not Path(compiler).is_file():
         print(f'Built {app}. Install Inno Setup 6 to build the installer')
         return
-    subprocess.run([compiler, f'/DVersion={__version__}', str(ROOT/'packaging'/'installer.iss')], check=True)
-    installer = dist/f'GogglesBridge-{__version__}-Setup.exe'
+    subprocess.run([compiler, f'/DVersion={__version__}', f'/DName={APP_NAME}', f'/DPublisher={branding.PUBLISHER}',
+                    str(ROOT/'packaging'/'installer.iss')], check=True)
+    installer = dist/f'{APP_NAME.replace(" ", "")}-{__version__}-Setup.exe'
     print(f'Built {installer}\nSHA-256: {sha256(installer)}')
 
 

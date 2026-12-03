@@ -12,8 +12,8 @@ from goggles_bridge.app import backend, updates
 from goggles_bridge.app.backend import Desktop, describe, problem_code
 from goggles_bridge.session import SIMULATOR_SILENT
 
-READY = dict(driver=dict(needed=True, ok=True), screen=dict(needed=False, ok=True), ffmpeg=dict(needed=True, ok=True),
-             attached=True)
+READY = dict(driver=dict(needed=True, ok=True), assistant=dict(needed=True, ok=True), screen=dict(needed=False, ok=True),
+             ffmpeg=dict(needed=True, ok=True), attached=True)
 
 
 class FakeEngine:
@@ -145,6 +145,9 @@ class AppTests(unittest.TestCase):
         for message, code in (('Waiting for powered goggles in Virtual Flight mode', 'unplugged'),
                               ('Goggles rejected 0b/1a: d6', 'rejected'), ('USB link is full-speed (12 Mbps)', 'slow_link'),
                               ('Encoded frames repeatedly exceed the size limit. Lower the bitrate', 'oversize'),
+                              ("libusb0-dll:err [claim_interface] could not claim interface 4", 'busy'),
+                              ('Unsupported goggles (E3T ZV902 AC). Supported: DJI Goggles 2', 'goggles3'),
+                              ('Unsupported goggles (E3T ZV999). Supported: DJI Goggles 2', 'unsupported'),
                               ('something new', 'other')):
             self.assertEqual(problem_code(message), code)
 
@@ -153,7 +156,7 @@ class AppTests(unittest.TestCase):
         app.start()
         state = self.wait_for(app, 'error')
         self.assertEqual(state['problem'], dict(code='encoder', message='FFmpeg test encode failed.\n  detail'))
-        for name in ('driver', 'screen'):
+        for name in ('driver', 'assistant', 'screen'):
             app = self.app(checks=dict(READY, **{name: dict(needed=True, ok=False)}))
             self.assertEqual(app.start(), dict(ok=False))
             self.assertEqual(app.snapshot()['problem']['code'], name)

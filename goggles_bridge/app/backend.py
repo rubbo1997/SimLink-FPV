@@ -17,24 +17,26 @@ import webbrowser
 
 from .. import __version__
 from . import updates
+from . import branding
 from .displays import list_displays
 from ..control import V1Stream
 from ..engine import CHOICES, MAX_FRAME_BYTES, NO_WINDOW, BridgeEngine, BridgeSettings, check_encoder, find_program
 from ..session import SIMULATOR_SILENT, ControlSession
 from ..usb_transport import PRODUCT_ID, VENDOR_ID, ControlUsb, find_dll
 
-APP_NAME = 'Goggles Bridge'
+APP_NAME = branding.APP_NAME
 UI = Path(__file__).with_name('ui')
 WINDOWS, MAC = sys.platform == 'win32', sys.platform == 'darwin'
 LINKS = {
     'driver': 'https://www.dji.com/downloads/softwares/dji-assistant-2-consumer-drones-series',
-    'github': 'https://github.com/Ammaar-Alam/goggles-bridge',
-    'report': 'https://github.com/Ammaar-Alam/goggles-bridge/issues/new',
+    'github': branding.UPSTREAM_URL,
+    'report': branding.SUPPORT_URL,
     'screen': 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
     'webview2': 'https://developer.microsoft.com/microsoft-edge/webview2/',
 }
-# only the installed app can replace itself
-UPDATABLE = getattr(sys, 'frozen', False) and (WINDOWS or MAC)
+# automatic updates would install the upstream Goggles Bridge over this edition, so they stay off
+# until this edition publishes its own releases
+UPDATABLE = False
 CAPTURES = (('screencapturekit',) if MAC else ('gfxcapture', 'ddagrab'))
 # identity build dates of the firmware that displayed video, by model. Integra 01.09.00.00 also
 # displayed video, but its build date was not recorded, so Integra builds are not judged
@@ -81,6 +83,41 @@ def goggles_attached():
         return None
 
 
+DJI_ASSISTANT = ('djiservice.exe', 'dji assistant 2.exe', 'djibrowser.exe')
+
+
+def assistant_running():
+    """Return whether DJI Assistant 2 runs. It holds the goggles' USB interface, so streaming can't start."""
+    if not WINDOWS:
+        return False
+    from ctypes import wintypes as W
+
+    class Entry(C.Structure):
+        _fields_ = [('dwSize', W.DWORD), ('cntUsage', W.DWORD), ('th32ProcessID', W.DWORD),
+                    ('th32DefaultHeapID', C.c_size_t), ('th32ModuleID', W.DWORD), ('cntThreads', W.DWORD),
+                    ('th32ParentProcessID', W.DWORD), ('pcPriClassBase', W.LONG), ('dwFlags', W.DWORD),
+                    ('szExeFile', W.WCHAR*260)]
+
+    kernel = C.WinDLL('kernel32')
+    kernel.CreateToolhelp32Snapshot.restype = W.HANDLE
+    kernel.CreateToolhelp32Snapshot.argtypes = [W.DWORD, W.DWORD]
+    kernel.Process32FirstW.argtypes = kernel.Process32NextW.argtypes = [W.HANDLE, C.POINTER(Entry)]
+    kernel.CloseHandle.argtypes = [W.HANDLE]
+    snapshot = kernel.CreateToolhelp32Snapshot(2, 0)  # TH32CS_SNAPPROCESS
+    if not snapshot or snapshot == C.c_void_p(-1).value:
+        return False
+    try:
+        entry = Entry(dwSize=C.sizeof(Entry))
+        found = kernel.Process32FirstW(snapshot, C.byref(entry))
+        while found:
+            if entry.szExeFile.lower() in DJI_ASSISTANT:
+                return True
+            found = kernel.Process32NextW(snapshot, C.byref(entry))
+    finally:
+        kernel.CloseHandle(snapshot)
+    return False
+
+
 def identify():
     """Read the model and identity from attached goggles without entering simulator mode."""
     session, decoder = ControlSession(enter_simulator=False), V1Stream()
@@ -121,7 +158,7 @@ def default_options():
 
 def problem_code(message):
     """Name the kind of problem in an engine message so the window can explain the recovery."""
-    for code, text in (('virtual_flight', SIMULATOR_SILENT), ('unplugged', 'Waiting for powered goggles'),
+    for code, text in (('busy', 'claim_interface'), ('goggles3', 'ZV902'), ('virtual_flight', SIMULATOR_SILENT), ('unplugged', 'Waiting for powered goggles'),
                        ('slow_link', 'full-speed'), ('rejected', 'Goggles rejected'),
                        ('unsupported', 'Unsupported goggles'), ('oversize', 'exceed the size limit'),
                        ('no_video', 'No video from display'), ('driver', 'libusb0')):
@@ -151,9 +188,12 @@ class Desktop:
         self._ffmpeg = find_ffmpeg()
         self._options = default_options()
         self._onboarded = False
+        # until the user picks a display, follow the main one, where games open
+        self._display_chosen = False
         try:
             saved = json.loads(self._settings_path.read_text(encoding='utf-8'))
             self._onboarded = bool(saved.get('onboarded'))
+            self._display_chosen = bool(saved.get('display_chosen'))
             self._settings({**self._options, **{k: v for k, v in saved.items() if k in OPTIONS}})
         except (OSError, ValueError, TypeError, AttributeError):
             pass  # keep the defaults when nothing valid is saved
@@ -188,11 +228,12 @@ class Desktop:
             result = dict(driver=dict(needed=WINDOWS, ok=not WINDOWS or find_dll().is_file()),
                           screen=dict(needed=MAC, ok=not MAC or screen_access()),
                           ffmpeg=dict(needed=needs_ffmpeg, ok=not needs_ffmpeg or bool(self._ffmpeg and self._ffmpeg.is_file())),
+                          assistant=dict(needed=WINDOWS, ok=not assistant_running()),
                           attached=goggles_attached())
             self._checks = (time.monotonic(), result)
             if result['attached'] is False:
                 self._device = None
-            elif (result['attached'] and result['driver']['ok'] and self._device is None and not self._running()
+            elif (result['attached'] and result['driver']['ok'] and result['assistant']['ok'] and self._device is None and not self._running()
                   and not (self._probe and self._probe.is_alive())):
                 # ask newly attached goggles who they are, once per connection
                 self._probe = threading.Thread(target=self._look, daemon=True)
@@ -217,10 +258,12 @@ class Desktop:
         state['device'] = self._device or None
         if not self._running() or not self._displays:
             self._displays = list_displays()
-            if self._displays and self._options['display_index'] not in {d['index'] for d in self._displays}:
+            if self._displays and (not self._display_chosen
+                                   or self._options['display_index'] not in {d['index'] for d in self._displays}):
                 # the saved display is gone, so fall back to the main one
                 self._options['display_index'] = next((d['index'] for d in self._displays if d['primary']), 0)
-        return dict(app=dict(name=APP_NAME, version=__version__, platform=sys.platform, updatable=UPDATABLE),
+        return dict(app=dict(name=APP_NAME, version=__version__, platform=sys.platform, updatable=UPDATABLE,
+                             support=bool(branding.SUPPORT_URL)),
                     checks=checks, displays=self._displays, options=dict(self._options),
                     choices=dict(fps=CHOICES['fps'], capture=CAPTURES, preset=CHOICES['preset'],
                                  keyframe_seconds=CHOICES['keyframe_seconds'], h264_profile=CHOICES['h264_profile'],
@@ -233,6 +276,8 @@ class Desktop:
             self._settings(options)
         except (ValueError, TypeError) as exc:
             return dict(error=str(exc))
+        if 'display_index' in options:
+            self._display_chosen = True
         self._save()
         return dict(ok=True)
 
@@ -244,7 +289,7 @@ class Desktop:
 
     def _save(self):
         self._settings_path.parent.mkdir(parents=True, exist_ok=True)
-        self._settings_path.write_text(json.dumps(dict(self._options, onboarded=self._onboarded), indent=1),
+        self._settings_path.write_text(json.dumps(dict(self._options, onboarded=self._onboarded, display_chosen=self._display_chosen), indent=1),
                                        encoding='utf-8')
 
     def start(self):
@@ -254,7 +299,7 @@ class Desktop:
             if self._updating:
                 return dict(ok=False)  # the app is about to close
             checks = self._preflight()
-            for name in ('driver', 'screen', 'ffmpeg'):
+            for name in ('driver', 'assistant', 'screen', 'ffmpeg'):
                 if not checks[name]['ok']:
                     self._state.update(phase='error', problem=dict(code=name, message=f'{name} not found'))
                     return dict(ok=False)
@@ -381,7 +426,13 @@ class Desktop:
         elif name == 'screen':
             screen_access(request=True)
             subprocess.run(['open', LINKS['screen']])
-        elif name in LINKS:
+        elif name == 'source':
+            bundled = Path(sys.executable).parent/'source.zip'
+            if WINDOWS and bundled.is_file():
+                subprocess.run(['explorer', '/select,', str(bundled)])
+            else:
+                webbrowser.open(LINKS['github'])
+        elif LINKS.get(name):
             webbrowser.open(LINKS[name])
         return dict(ok=True)
 
@@ -417,8 +468,8 @@ def main():
     self_test = '--self-test' in sys.argv
     if WINDOWS and not self_test and not has_webview2():
         # the fallback renderer cannot run the interface, so say what is missing before the window opens
-        text = ('Goggles Bridge needs the Microsoft Edge WebView2 Runtime to show its window.\n\n'
-                'To open the download page, select OK.')
+        text = (f'{APP_NAME} precisa do Microsoft Edge WebView2 Runtime para abrir a janela.\n\n'
+                'Clique em OK para abrir a página de download.')
         if C.windll.user32.MessageBoxW(None, text, APP_NAME, 0x31) == 1:  # OK and Cancel, with a warning icon
             webbrowser.open(LINKS['webview2'])
     window = webview.create_window(APP_NAME, str(UI/'index.html'), js_api=api, width=1120, height=740,
